@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Halooo Sayanggg👋🤍</title>
+  <title>Untuk Mita — Maaf Aku Kurang Waktu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -229,8 +229,9 @@
     .polaroid:nth-child(3n) { --rot: -1.5deg; grid-column: span 2; max-width: 240px; justify-self: center; width: 100%; }
     .polaroid img {
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 3 / 4;
       object-fit: cover;
+      object-position: center 20%;
       border-radius: 2px;
       display: block;
       background: #f5dce2;
@@ -258,8 +259,9 @@
     }
     .strip-row .mini-pol img {
       width: 100%;
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 3 / 4;
       object-fit: cover;
+      object-position: center 20%;
       display: block;
     }
     /* Foto tunggal di halaman terakhir */
@@ -275,8 +277,9 @@
     }
     .single-top-photo img {
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 3 / 4;
       object-fit: cover;
+      object-position: center 20%;
       border-radius: 2px;
       display: block;
     }
@@ -440,12 +443,16 @@
 
   <script>
     const defaultPhotos = [
-      "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=600&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1501901609772-df0848060b33?w=600&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?w=600&auto=format&fit=crop"
+      "./photos/188500.jpg",
+      "./photos/154516.jpg",
+      "./photos/97733.jpg",
+      "./photos/96006.jpg",
+      "./photos/75581.jpg",
+      "./photos/69424.jpg",
+      "./photos/24935.jpg",
+      "./photos/61753.jpg",
+      "./photos/132830.jpg",
+      "./photos/178772.jpg"
     ];
 
     const pages = [
@@ -484,7 +491,8 @@
 
     function renderPhotos() {
       const grid = document.getElementById("polaroidGrid");
-      grid.innerHTML = photos.slice(0, 5).map((src, i) => `
+      const collagePhotos = photos.slice(0, 5);
+      grid.innerHTML = collagePhotos.map((src, i) => `
         <figure class="polaroid" style="--rot:${i % 2 === 0 ? -2.5 : 2.5}deg">
           <img src="${src}" alt="Foto kenangan ${i + 1}" />
         </figure>
@@ -492,14 +500,19 @@
 
       const topStrip = document.getElementById("topStrip");
       const bottomStrip = document.getElementById("bottomStrip");
-      topStrip.innerHTML = photos.slice(0, 3).map((src, i) => `
-        <div class="mini-pol" style="--r:${[-3, 2, -2][i]}deg"><img src="${src}" alt="" /></div>
-      `).join("");
-      bottomStrip.innerHTML = photos.slice(3, 6).map((src, i) => `
-        <div class="mini-pol" style="--r:${[2, -2, 3][i]}deg"><img src="${src}" alt="" /></div>
+      const topPhotos = photos.slice(5, 8);
+      const bottomPhotos = photos.slice(8, 10);
+
+      topStrip.innerHTML = topPhotos.map((src, i) => `
+        <div class="mini-pol" style="--r:${[-3, 2, -2][i] || 0}deg"><img src="${src}" alt="" /></div>
       `).join("");
 
-      document.getElementById("singleTopImg").src = photos[0] || defaultPhotos[0];
+      bottomStrip.style.gridTemplateColumns = bottomPhotos.length === 2 ? "repeat(2, 1fr)" : "repeat(3, 1fr)";
+      bottomStrip.innerHTML = bottomPhotos.map((src, i) => `
+        <div class="mini-pol" style="--r:${[2, -2, 3][i] || 0}deg"><img src="${src}" alt="" /></div>
+      `).join("");
+
+      document.getElementById("singleTopImg").src = photos[5] || photos[0] || "";
     }
 
     function renderPage() {
@@ -514,6 +527,7 @@
       document.getElementById("bottomStrip").style.display = isLast ? "none" : "grid";
       document.getElementById("stickerNote").style.display = isLast ? "none" : "block";
       document.getElementById("singleTopPhoto").style.display = isLast ? "block" : "none";
+      document.getElementById("nextPageBtn").style.display = isLast ? "none" : "inline-block";
     }
 
     function goToScene(index) {
@@ -541,8 +555,10 @@
       renderPage();
     });
     document.getElementById("nextPageBtn").addEventListener("click", () => {
-      currentPage = (currentPage + 1) % pages.length;
-      renderPage();
+      if (currentPage < pages.length - 1) {
+        currentPage += 1;
+        renderPage();
+      }
     });
 
     document.getElementById("photoInput").addEventListener("change", (e) => {
