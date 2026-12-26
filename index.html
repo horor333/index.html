@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Untuk Egi — Surat Ulang Tahun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-start: #f9ecec;
+      --bg-pink: #f3b5c4;
+      --crimson: #9e1b2d;
+      --crimson-dark: #6f0f1d;
+      --gold: #d9b25f;
+      --paper: #fcf7ee;
+      --ink: #3b1d24;
+      --muted: #7c5660;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background: #181316;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Bar pratinjau opsional (bisa disembunyikan dengan ?clean=1) */
+    .preview-bar {
+      width: 100%;
+      max-width: 460px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(24, 19, 22, 0.92);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 12px;
+    }
+    .preview-bar button, .preview-bar label {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .preview-bar .primary {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      font-weight: 600;
+    }
+    .preview-bar input[type="file"] { display: none; }
+
+    /* Kanvas utama */
+    .stage-wrap {
+      width: 100%;
+      max-width: 460px;
+      min-height: calc(100dvh - 52px);
+      position: relative;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 25%, #fff7f7 0%, var(--bg-start) 55%, var(--bg-pink) 100%);
+      transition: background 0.7s ease;
+      padding: 28px 20px 64px;
+    }
+    .stage-wrap.pink-mode {
+      background: linear-gradient(180deg, #f7c7d3 0%, #ef9eb3 100%);
+    }
+
+    .scene {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      animation: fadeUp 0.55s ease forwards;
+    }
+    .scene.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      letter-spacing: 0.22em;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: var(--crimson-dark);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .script-sub {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 26px;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    /* Amplop */
+    .slot {
+      width: 100%;
+      height: 14px;
+      background: #c9c2c4;
+      border-radius: 999px;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.28);
+      margin-bottom: -10px;
+      z-index: 1;
+    }
+    .envelope-box {
+      position: relative;
+      width: 310px;
+      height: 210px;
+      cursor: pointer;
+      perspective: 900px;
+      margin-top: 8px;
+    }
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, var(--crimson), var(--crimson-dark));
+      border-radius: 10px;
+      box-shadow: 0 18px 34px rgba(111, 15, 29, 0.28);
+    }
+    .env-card-peek {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      height: 155px;
+      background: var(--paper);
+      border-radius: 6px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+      transform: translateY(0);
+      transition: transform 0.7s cubic-bezier(.22,1,.36,1);
+      z-index: 2;
+    }
+    .envelope-box.open .env-card-peek {
+      transform: translateY(-62px);
+    }
+    .env-front {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 38%, 50% 68%, 100% 38%, 100% 100%, 0 100%);
+      background: linear-gradient(180deg, #b32237, var(--crimson-dark));
+      border-radius: 10px;
+      z-index: 3;
+    }
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 125px;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: linear-gradient(180deg, #c6283f, #8b1424);
+      transform-origin: top center;
+      transition: transform 0.65s ease;
+      z-index: 4;
+    }
+    .envelope-box.open .env-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f3d78c, var(--gold) 65%, #9f792c);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+      display: grid;
+      place-items: center;
+      z-index: 5;
+      color: var(--crimson-dark);
+      font-size: 22px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .envelope-box.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    /* Kue ulang tahun */
+    .cake-wrap {
+      position: relative;
+      width: 240px;
+      margin: 12px auto;
+    }
+    .flame {
+      transform-origin: 120px 66px;
+      animation: flicker 0.9s infinite alternate ease-in-out;
+    }
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-2deg); }
+      100% { transform: scale(1.08, 0.94) rotate(3deg); }
+    }
+
+    /* Polaroid */
+    .polaroid-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .polaroid {
+      background: #fff;
+      padding: 8px 8px 22px;
+      border-radius: 4px;
+      box-shadow: 0 10px 22px rgba(59, 29, 36, 0.16);
+      transform: rotate(var(--rot, -2deg));
+    }
+    .polaroid:nth-child(even) { --rot: 2.5deg; }
+    .polaroid:nth-child(3n) { --rot: -1.5deg; grid-column: span 2; max-width: 240px; justify-self: center; width: 100%; }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+      background: #f5dce2;
+    }
+
+    /* Kartu surat */
+    .letter-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+    .strip-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .strip-row .mini-pol {
+      background: #fff;
+      padding: 4px 4px 10px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      transform: rotate(var(--r, 0deg));
+    }
+    .strip-row .mini-pol img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+    }
+    .letter-card {
+      position: relative;
+      width: 100%;
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 26px 22px 24px;
+      box-shadow: 0 16px 34px rgba(74, 24, 37, 0.2);
+      border: 1px solid rgba(158, 27, 45, 0.12);
+    }
+    .sticker-heart {
+      position: absolute;
+      top: -12px;
+      left: -10px;
+      font-size: 28px;
+      transform: rotate(-18deg);
+    }
+    .sticker-hat {
+      position: absolute;
+      top: -16px;
+      right: -8px;
+      font-size: 32px;
+      transform: rotate(16deg);
+    }
+    .sticker-cake {
+      align-self: flex-start;
+      margin-left: 6px;
+      font-size: 36px;
+    }
+    .letter-card h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 30px;
+      color: var(--crimson-dark);
+      margin-bottom: 8px;
+    }
+    .letter-card p {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .sign {
+      text-align: right;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 26px;
+      color: var(--crimson);
+      margin-top: 12px;
+    }
+
+    /* Tombol navigasi */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--crimson);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(158, 27, 45, 0.25);
+    }
+    .btn.secondary {
+      background: rgba(255,255,255,0.85);
+      color: var(--crimson-dark);
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="preview-bar" id="previewBar">
+    <span>PRATINJAU</span>
+    <div style="display:flex;gap:6px;">
+      <label>
+        + Foto
+        <input type="file" id="photoInput" accept="image/*" multiple />
+      </label>
+      <button type="button" id="prevBtn">← Kembali</button>
+      <button type="button" class="primary" id="nextBtn">Lanjut →</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap" id="stageWrap">
+    <!-- Scene 1: Amplop -->
+    <section class="scene active" data-scene="0">
+      <div class="eyebrow">Halo Sayangku</div>
+      <div class="slot"></div>
+      <div class="envelope-box" id="envelope" role="button" tabindex="0" aria-label="Buka amplop">
+        <div class="env-back"></div>
+        <div class="env-card-peek">
+          <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#6f0f1d;">Untuk Egi,</div>
+          <div style="font-size:13px;color:#5a3b43;margin-top:4px;">Selamat ulang tahun sayang</div>
+        </div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="wax-seal">♥</div>
+      </div>
+      <div class="script-sub">Haloo duniakuu</div>
+      <p style="font-size:12px;color:var(--muted);">Ketuk amplop untuk membuka</p>
+    </section>
+
+    <!-- Scene 2: Kue -->
+    <section class="scene" data-scene="1">
+      <div class="cake-wrap">
+        <svg viewBox="0 0 240 210" width="240" height="210" aria-hidden="true">
+          <ellipse cx="120" cy="186" rx="92" ry="14" fill="#e6d6d9" />
+          <rect x="44" y="108" width="152" height="74" rx="18" fill="#fcf7ee" stroke="#9e1b2d" stroke-width="3" />
+          <rect x="44" y="140" width="152" height="16" fill="#9e1b2d" />
+          <path d="M48 116 Q66 134 84 116 T120 116 T156 116 T192 116 L192 108 L48 108 Z" fill="#fffDF9" />
+          <circle cx="76" cy="108" r="8" fill="#9e1b2d" />
+          <circle cx="164" cy="108" r="8" fill="#9e1b2d" />
+          <rect x="113" y="66" width="14" height="44" rx="4" fill="#fff" stroke="#9e1b2d" stroke-width="2" />
+          <g class="flame">
+            <path d="M120 26 C133 44, 134 60, 120 68 C106 60, 107 44, 120 26 Z" fill="#ffb703" />
+            <path d="M120 42 C126 51, 126 59, 120 64 C114 59, 114 51, 120 42 Z" fill="#fb5607" />
+          </g>
+          <polygon points="40,86 46,98 58,104 46,110 40,122 34,110 22,104 34,98" fill="#9e1b2d" />
+          <polygon points="198,74 203,84 213,89 203,94 198,104 193,94 183,89 193,84" fill="#9e1b2d" />
+        </svg>
+      </div>
+      <div class="script-sub" style="font-size:30px;">Happy birthday my favorite person ❤️</div>
+      <div class="btn-row">
+        <button class="btn" data-goto="2">Lihat foto-foto</button>
+      </div>
+    </section>
+
+    <!-- Scene 3: Kolase Polaroid -->
+    <section class="scene" data-scene="2">
+      <div class="eyebrow">Kenangan Kita</div>
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+      <div class="btn-row">
+        <button class="btn" data-goto="3">Baca suratnya</button>
+      </div>
+    </section>
+
+    <!-- Scene 4: Surat Multi-Halaman -->
+    <section class="scene" data-scene="3">
+      <div class="letter-stage">
+        <div class="strip-row" id="topStrip"></div>
+        <div class="letter-card">
+          <span class="sticker-heart">❤️</span>
+          <span class="sticker-hat">🎉</span>
+          <h2 id="letterGreeting">Untuk Egi,</h2>
+          <div id="letterBody"></div>
+          <div class="sign" id="letterSign">Beattriece</div>
+        </div>
+        <div class="sticker-cake">🎂</div>
+        <div class="strip-row" id="bottomStrip"></div>
+        <div class="btn-row">
+          <button class="btn secondary" id="prevPageBtn">← Halaman</button>
+          <button class="btn" id="nextPageBtn">Halaman berikutnya →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Ganti dengan URL foto kamu sendiri di repo GitHub (mis. "./assets/foto1.jpg")
+    const defaultPhotos = [
+      "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1501901609772-df0848060b33?w=600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?w=600&auto=format&fit=crop"
+    ];
+
+    const pages = [
+      {
+        greeting: "Untuk Egi,",
+        paragraphs: [
+          "Selamat ulang tahun sayang.",
+          "Happy birthday, sayang! ❤️ Semoga semua hal baik selalu datang ke hidupmu. Terima kasih sudah hadir dan menjadi bagian indah dalam hidupku."
+        ],
+        sign: ""
+      },
+      {
+        greeting: "Untuk Egi,",
+        paragraphs: [
+          "Selamat ulang tahun sayang.",
+          "Semoga aku bisa terus menemani setiap langkahmu, melihatmu bahagia, dan mencintaimu lebih baik setiap harinya. I love you!"
+        ],
+        sign: ""
+      },
+      {
+        greeting: "Untuk Egi,",
+        paragraphs: [
+          "Selamat ulang tahun sayang ❤️"
+        ],
+        sign: "Beattriece"
+      }
+    ];
+
+    let currentScene = 0;
+    let currentPage = 0;
+    let photos = [...defaultPhotos];
+
+    const scenes = [...document.querySelectorAll(".scene")];
+    const stageWrap = document.getElementById("stageWrap");
+
+    function renderPhotos() {
+      const grid = document.getElementById("polaroidGrid");
+      grid.innerHTML = photos.slice(0, 5).map((src, i) => `
+        <figure class="polaroid" style="--rot:${i % 2 === 0 ? -2.5 : 2.5}deg">
+          <img src="${src}" alt="Foto kenangan ${i + 1}" />
+        </figure>
+      `).join("");
+
+      const topStrip = document.getElementById("topStrip");
+      const bottomStrip = document.getElementById("bottomStrip");
+      topStrip.innerHTML = photos.slice(0, 3).map((src, i) => `
+        <div class="mini-pol" style="--r:${[-3, 2, -2][i]}deg"><img src="${src}" alt="" /></div>
+      `).join("");
+      bottomStrip.innerHTML = photos.slice(3, 6).map((src, i) => `
+        <div class="mini-pol" style="--r:${[2, -2, 3][i]}deg"><img src="${src}" alt="" /></div>
+      `).join("");
+    }
+
+    function renderPage() {
+      const p = pages[currentPage];
+      document.getElementById("letterGreeting").textContent = p.greeting;
+      document.getElementById("letterBody").innerHTML = p.paragraphs.map(t => `<p>${t}</p>`).join("");
+      document.getElementById("letterSign").textContent = p.sign;
+    }
+
+    function goToScene(index) {
+      currentScene = Math.max(0, Math.min(scenes.length - 1, index));
+      scenes.forEach((s, i) => s.classList.toggle("active", i === currentScene));
+      stageWrap.classList.toggle("pink-mode", currentScene >= 2);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const envelope = document.getElementById("envelope");
+    envelope.addEventListener("click", () => {
+      envelope.classList.add("open");
+      setTimeout(() => goToScene(1), 850);
+    });
+
+    document.querySelectorAll("[data-goto]").forEach(btn => {
+      btn.addEventListener("click", () => goToScene(Number(btn.dataset.goto)));
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => goToScene(currentScene - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => goToScene(currentScene + 1));
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      currentPage = (currentPage - 1 + pages.length) % pages.length;
+      renderPage();
+    });
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      currentPage = (currentPage + 1) % pages.length;
+      renderPage();
+    });
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const files = [...e.target.files];
+      if (!files.length) return;
+      photos = files.map(f => URL.createObjectURL(f));
+      renderPhotos();
+    });
+
+    if (new URLSearchParams(location.search).get("clean") === "1") {
+      document.getElementById("previewBar").style.display = "none";
+      stageWrap.style.minHeight = "100dvh";
+    }
+
+    renderPhotos();
+    renderPage();
+  </script>
+</body>
+</html>
