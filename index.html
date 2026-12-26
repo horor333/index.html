@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Untuk Egi — Surat Ulang Tahun</title>
+  <title>Halooo Sayanggg👋🤍</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -31,7 +31,6 @@
       align-items: center;
     }
 
-    /* Bar pratinjau opsional (bisa disembunyikan dengan ?clean=1) */
     .preview-bar {
       width: 100%;
       max-width: 460px;
@@ -65,7 +64,6 @@
     }
     .preview-bar input[type="file"] { display: none; }
 
-    /* Kanvas utama */
     .stage-wrap {
       width: 100%;
       max-width: 460px;
@@ -201,19 +199,16 @@
       pointer-events: none;
     }
 
-    /* Kue ulang tahun */
-    .cake-wrap {
+    /* Ilustrasi intro */
+    .note-badge-wrap {
       position: relative;
-      width: 240px;
+      width: 220px;
       margin: 12px auto;
+      animation: floatSoft 3s ease-in-out infinite;
     }
-    .flame {
-      transform-origin: 120px 66px;
-      animation: flicker 0.9s infinite alternate ease-in-out;
-    }
-    @keyframes flicker {
-      0% { transform: scale(1) rotate(-2deg); }
-      100% { transform: scale(1.08, 0.94) rotate(3deg); }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
     }
 
     /* Polaroid */
@@ -267,6 +262,25 @@
       object-fit: cover;
       display: block;
     }
+    /* Foto tunggal di halaman terakhir */
+    .single-top-photo {
+      width: 100%;
+      max-width: 270px;
+      background: #fff;
+      padding: 10px 10px 26px;
+      border-radius: 4px;
+      box-shadow: 0 14px 28px rgba(59, 29, 36, 0.22);
+      transform: rotate(-1.5deg);
+      animation: fadeUp 0.55s ease forwards;
+    }
+    .single-top-photo img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+
     .letter-card {
       position: relative;
       width: 100%;
@@ -283,17 +297,17 @@
       font-size: 28px;
       transform: rotate(-18deg);
     }
-    .sticker-hat {
+    .sticker-spark {
       position: absolute;
       top: -16px;
       right: -8px;
-      font-size: 32px;
+      font-size: 30px;
       transform: rotate(16deg);
     }
-    .sticker-cake {
+    .sticker-note {
       align-self: flex-start;
       margin-left: 6px;
-      font-size: 36px;
+      font-size: 34px;
     }
     .letter-card h2 {
       font-family: "Cormorant Garamond", Georgia, serif;
@@ -317,7 +331,6 @@
       margin-top: 12px;
     }
 
-    /* Tombol navigasi */
     .btn-row {
       display: flex;
       gap: 10px;
@@ -359,50 +372,42 @@
   <main class="stage-wrap" id="stageWrap">
     <!-- Scene 1: Amplop -->
     <section class="scene active" data-scene="0">
-      <div class="eyebrow">Halo Sayangku</div>
+      <div class="eyebrow">Halo Mita</div>
       <div class="slot"></div>
       <div class="envelope-box" id="envelope" role="button" tabindex="0" aria-label="Buka amplop">
         <div class="env-back"></div>
         <div class="env-card-peek">
-          <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#6f0f1d;">Untuk Egi,</div>
-          <div style="font-size:13px;color:#5a3b43;margin-top:4px;">Selamat ulang tahun sayang</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#6f0f1d;">Untuk Mita,</div>
+          <div style="font-size:13px;color:#5a3b43;margin-top:4px;">Maaf ya aku kurang waktu</div>
         </div>
         <div class="env-front"></div>
         <div class="env-flap"></div>
         <div class="wax-seal">♥</div>
       </div>
-      <div class="script-sub">Haloo duniakuu</div>
+      <div class="script-sub">Ada pesan kecil buat kamu</div>
       <p style="font-size:12px;color:var(--muted);">Ketuk amplop untuk membuka</p>
     </section>
 
-    <!-- Scene 2: Kue -->
+    <!-- Scene 2: Pesan Pembuka -->
     <section class="scene" data-scene="1">
-      <div class="cake-wrap">
-        <svg viewBox="0 0 240 210" width="240" height="210" aria-hidden="true">
-          <ellipse cx="120" cy="186" rx="92" ry="14" fill="#e6d6d9" />
-          <rect x="44" y="108" width="152" height="74" rx="18" fill="#fcf7ee" stroke="#9e1b2d" stroke-width="3" />
-          <rect x="44" y="140" width="152" height="16" fill="#9e1b2d" />
-          <path d="M48 116 Q66 134 84 116 T120 116 T156 116 T192 116 L192 108 L48 108 Z" fill="#fffDF9" />
-          <circle cx="76" cy="108" r="8" fill="#9e1b2d" />
-          <circle cx="164" cy="108" r="8" fill="#9e1b2d" />
-          <rect x="113" y="66" width="14" height="44" rx="4" fill="#fff" stroke="#9e1b2d" stroke-width="2" />
-          <g class="flame">
-            <path d="M120 26 C133 44, 134 60, 120 68 C106 60, 107 44, 120 26 Z" fill="#ffb703" />
-            <path d="M120 42 C126 51, 126 59, 120 64 C114 59, 114 51, 120 42 Z" fill="#fb5607" />
-          </g>
-          <polygon points="40,86 46,98 58,104 46,110 40,122 34,110 22,104 34,98" fill="#9e1b2d" />
-          <polygon points="198,74 203,84 213,89 203,94 198,104 193,94 183,89 193,84" fill="#9e1b2d" />
+      <div class="note-badge-wrap">
+        <svg viewBox="0 0 220 180" width="220" height="180" aria-hidden="true">
+          <rect x="28" y="34" width="164" height="116" rx="16" fill="#fcf7ee" stroke="#9e1b2d" stroke-width="3" />
+          <path d="M36 46 L110 100 L184 46" fill="none" stroke="#9e1b2d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M110 72 C102 60, 84 64, 84 78 C84 92, 110 108, 110 108 C110 108, 136 92, 136 78 C136 64, 118 60, 110 72 Z" fill="#c6283f" opacity="0.9" />
+          <polygon points="30,30 35,40 45,45 35,50 30,60 25,50 15,45 25,40" fill="#d9b25f" />
+          <polygon points="190,126 194,134 202,138 194,142 190,150 186,142 178,138 186,134" fill="#9e1b2d" />
         </svg>
       </div>
-      <div class="script-sub" style="font-size:30px;">Happy birthday my favorite person ❤️</div>
+      <div class="script-sub" style="font-size:29px;">Maaf ya Mita, belakangan ini waktuku kurang buat kamu ❤️</div>
       <div class="btn-row">
-        <button class="btn" data-goto="2">Lihat foto-foto</button>
+        <button class="btn" data-goto="2">Lihat kenangan kita</button>
       </div>
     </section>
 
     <!-- Scene 3: Kolase Polaroid -->
     <section class="scene" data-scene="2">
-      <div class="eyebrow">Kenangan Kita</div>
+      <div class="eyebrow">Waktu Yang Selalu Aku Hargai</div>
       <div class="polaroid-grid" id="polaroidGrid"></div>
       <div class="btn-row">
         <button class="btn" data-goto="3">Baca suratnya</button>
@@ -413,14 +418,17 @@
     <section class="scene" data-scene="3">
       <div class="letter-stage">
         <div class="strip-row" id="topStrip"></div>
+        <div class="single-top-photo" id="singleTopPhoto" style="display:none;">
+          <img id="singleTopImg" src="" alt="Foto untuk Mita" />
+        </div>
         <div class="letter-card">
           <span class="sticker-heart">❤️</span>
-          <span class="sticker-hat">🎉</span>
-          <h2 id="letterGreeting">Untuk Egi,</h2>
+          <span class="sticker-spark">🤍</span>
+          <h2 id="letterGreeting">Untuk Mita,</h2>
           <div id="letterBody"></div>
-          <div class="sign" id="letterSign">Beattriece</div>
+          <div class="sign" id="letterSign">Dari aku</div>
         </div>
-        <div class="sticker-cake">🎂</div>
+        <div class="sticker-note" id="stickerNote">💌</div>
         <div class="strip-row" id="bottomStrip"></div>
         <div class="btn-row">
           <button class="btn secondary" id="prevPageBtn">← Halaman</button>
@@ -431,7 +439,6 @@
   </main>
 
   <script>
-    // Ganti dengan URL foto kamu sendiri di repo GitHub (mis. "./assets/foto1.jpg")
     const defaultPhotos = [
       "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&auto=format&fit=crop",
       "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop",
@@ -443,27 +450,28 @@
 
     const pages = [
       {
-        greeting: "Untuk Egi,",
+        greeting: "Untuk Mita,",
         paragraphs: [
-          "Selamat ulang tahun sayang.",
-          "Happy birthday, sayang! ❤️ Semoga semua hal baik selalu datang ke hidupmu. Terima kasih sudah hadir dan menjadi bagian indah dalam hidupku."
+          "Maaf ya kalau belakangan ini aku kurang waktu sama kamu.",
+          "Aku sadar kamu mungkin ngerasa sendirian atau kelewatan banyak obrolan kecil yang biasanya kita punya. Itu bukan karena kamu nggak penting buatku."
         ],
         sign: ""
       },
       {
-        greeting: "Untuk Egi,",
+        greeting: "Untuk Mita,",
         paragraphs: [
-          "Selamat ulang tahun sayang.",
-          "Semoga aku bisa terus menemani setiap langkahmu, melihatmu bahagia, dan mencintaimu lebih baik setiap harinya. I love you!"
+          "Terima kasih sudah sabar, ngerti, dan tetap ada di sisi aku meski perhatianku lagi kepotong banyak hal.",
+          "Aku janji bakal lebih berusaha ngatur waktu dan benar-benar hadir buat kamu, bukan cuma sekadar lewat."
         ],
         sign: ""
       },
       {
-        greeting: "Untuk Egi,",
+        greeting: "Maaf ya, Mita",
         paragraphs: [
-          "Selamat ulang tahun sayang ❤️"
+          "Aku minta maaf sebesar-besarnya kalau selama ini aku sering kurang waktu buat kamu, belum bisa selalu ada di saat kamu butuh, dan bikin kamu nunggu.",
+          "Kapanpun kamu siap, aku mau nebus waktu yang sempat kurang itu dan lebih banyak dengerin kamu. Terima kasih masih bertahan sama aku ❤️"
         ],
-        sign: "Beattriece"
+        sign: "Dari aku"
       }
     ];
 
@@ -490,13 +498,22 @@
       bottomStrip.innerHTML = photos.slice(3, 6).map((src, i) => `
         <div class="mini-pol" style="--r:${[2, -2, 3][i]}deg"><img src="${src}" alt="" /></div>
       `).join("");
+
+      document.getElementById("singleTopImg").src = photos[0] || defaultPhotos[0];
     }
 
     function renderPage() {
       const p = pages[currentPage];
+      const isLast = currentPage === pages.length - 1;
+
       document.getElementById("letterGreeting").textContent = p.greeting;
       document.getElementById("letterBody").innerHTML = p.paragraphs.map(t => `<p>${t}</p>`).join("");
       document.getElementById("letterSign").textContent = p.sign;
+
+      document.getElementById("topStrip").style.display = isLast ? "none" : "grid";
+      document.getElementById("bottomStrip").style.display = isLast ? "none" : "grid";
+      document.getElementById("stickerNote").style.display = isLast ? "none" : "block";
+      document.getElementById("singleTopPhoto").style.display = isLast ? "block" : "none";
     }
 
     function goToScene(index) {
