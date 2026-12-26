@@ -82,7 +82,6 @@
       background: linear-gradient(180deg, #f8ccd7 0%, #efa1b5 100%);
     }
 
-    /* Partikel hati melayang romantis */
     .hearts-layer {
       position: absolute;
       inset: 0;
@@ -112,7 +111,6 @@
       }
     }
 
-    /* Transisi scene lembut & lebih lama */
     .scene {
       position: relative;
       z-index: 2;
@@ -177,7 +175,6 @@
       text-align: center;
     }
 
-    /* Amplop romantis */
     .slot {
       width: 100%;
       height: 14px;
@@ -283,7 +280,6 @@
       pointer-events: none;
     }
 
-    /* Ilustrasi intro */
     .note-badge-wrap {
       position: relative;
       width: 220px;
@@ -295,7 +291,6 @@
       50% { transform: translateY(-9px) rotate(0.6deg); }
     }
 
-    /* Polaroid staggered */
     .polaroid-grid {
       width: 100%;
       display: grid;
@@ -341,7 +336,6 @@
       background: #f5dce2;
     }
 
-    /* Kartu surat */
     .letter-stage {
       width: 100%;
       display: flex;
@@ -378,7 +372,6 @@
       display: block;
     }
 
-    /* Foto tunggal di halaman terakhir */
     .single-top-photo {
       width: 100%;
       max-width: 270px;
@@ -498,7 +491,6 @@
   <main class="stage-wrap" id="stageWrap">
     <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
 
-    <!-- Scene 1: Amplop -->
     <section class="scene active" data-scene="0">
       <div class="eyebrow">Halo Mita</div>
       <div class="slot"></div>
@@ -516,7 +508,6 @@
       <p style="font-size:12px;color:var(--muted);">Ketuk amplop untuk membuka</p>
     </section>
 
-    <!-- Scene 2: Pesan Pembuka -->
     <section class="scene" data-scene="1">
       <div class="note-badge-wrap">
         <svg viewBox="0 0 220 180" width="220" height="180" aria-hidden="true">
@@ -533,7 +524,6 @@
       </div>
     </section>
 
-    <!-- Scene 3: Kolase Polaroid -->
     <section class="scene" data-scene="2">
       <div class="eyebrow">Waktu Yang Selalu Aku Hargai</div>
       <div class="polaroid-grid" id="polaroidGrid"></div>
@@ -542,7 +532,6 @@
       </div>
     </section>
 
-    <!-- Scene 4: Surat Multi-Halaman -->
     <section class="scene" data-scene="3">
       <div class="letter-stage" id="letterStage">
         <div class="strip-row" id="topStrip"></div>
@@ -567,18 +556,27 @@
   </main>
 
   <script>
-    const defaultPhotos = [
-      "./photos/188500.jpg",
-      "./photos/154516.jpg",
-      "./photos/97733.jpg",
-      "./photos/96006.jpg",
-      "./photos/75581.jpg",
-      "./photos/69424.jpg",
-      "./photos/24935.jpg",
-      "./photos/61753.jpg",
-      "./photos/132830.jpg",
-      "./photos/178772.jpg"
+    // Ganti <user> dan <repo> jika ingin pakai GitHub Raw, atau pakai ./photos/... jika file ada di folder photos/
+    const GITHUB_USER = "<user>";
+    const GITHUB_REPO = "<repo>";
+    const GITHUB_BRANCH = "main";
+    const PHOTO_FILES = [
+      "https://files.catbox.moe/zev9k2.jpg",
+      "https://files.catbox.moe/x501uy.jpg",
+      "https://files.catbox.moe/jkelo6.jpg",
+      "https://files.catbox.moe/9v3vy8.jpg",
+      "https://files.catbox.moe/h5l8gl.jpg",
+      "https://files.catbox.moe/n6nb11.jpg",
+      "https://files.catbox.moe/z3l03v.jpg",
+      "https://files.catbox.moe/ogahuq.jpg",
+      "https://files.catbox.moe/are4y0.jpg",
+      "https://files.catbox.moe/ox24kh.jpg"
     ];
+    const defaultPhotos = PHOTO_FILES.map((name) =>
+      GITHUB_USER !== "<user>" && GITHUB_REPO !== "<repo>"
+        ? `https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/${GITHUB_BRANCH}/photos/${name}`
+        : `./photos/${name}`
+    );
 
     const pages = [
       {
@@ -616,7 +614,6 @@
     const stageWrap = document.getElementById("stageWrap");
     const letterStage = document.getElementById("letterStage");
 
-    /* Buat partikel hati melayang */
     function initHearts() {
       const layer = document.getElementById("heartsLayer");
       const symbols = ["♥", "♡", "♥", "❤"];
@@ -644,110 +641,4 @@
       const topStrip = document.getElementById("topStrip");
       const bottomStrip = document.getElementById("bottomStrip");
       const topPhotos = photos.slice(5, 8);
-      const bottomPhotos = photos.slice(8, 10);
-
-      topStrip.innerHTML = topPhotos.map((src, i) => `
-        <div class="mini-pol" style="--r:${[-3, 2, -2][i] || 0}deg"><img src="${src}" alt="" /></div>
-      `).join("");
-
-      bottomStrip.style.gridTemplateColumns = bottomPhotos.length === 2 ? "repeat(2, 1fr)" : "repeat(3, 1fr)";
-      bottomStrip.innerHTML = bottomPhotos.map((src, i) => `
-        <div class="mini-pol" style="--r:${[2, -2, 3][i] || 0}deg"><img src="${src}" alt="" /></div>
-      `).join("");
-
-      document.getElementById("singleTopImg").src = photos[5] || photos[0] || "";
-    }
-
-    function renderPageContent() {
-      const p = pages[currentPage];
-      const isLast = currentPage === pages.length - 1;
-
-      document.getElementById("letterGreeting").textContent = p.greeting;
-      document.getElementById("letterBody").innerHTML = p.paragraphs.map(t => `<p>${t}</p>`).join("");
-      document.getElementById("letterSign").textContent = p.sign;
-
-      document.getElementById("topStrip").style.display = isLast ? "none" : "grid";
-      document.getElementById("bottomStrip").style.display = isLast ? "none" : "grid";
-      document.getElementById("stickerNote").style.display = isLast ? "none" : "block";
-      document.getElementById("singleTopPhoto").style.display = isLast ? "block" : "none";
-      document.getElementById("nextPageBtn").style.display = isLast ? "none" : "inline-block";
-    }
-
-    function switchPage(nextIdx) {
-      if (isTransitioning || nextIdx === currentPage) return;
-      isTransitioning = true;
-      letterStage.classList.add("switching");
-
-      setTimeout(() => {
-        currentPage = nextIdx;
-        renderPageContent();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        requestAnimationFrame(() => {
-          letterStage.classList.remove("switching");
-          setTimeout(() => { isTransitioning = false; }, 650);
-        });
-      }, 480);
-    }
-
-    function goToScene(index) {
-      const target = Math.max(0, Math.min(scenes.length - 1, index));
-      if (target === currentScene || isTransitioning) return;
-      isTransitioning = true;
-
-      const oldScene = scenes[currentScene];
-      const newScene = scenes[target];
-
-      oldScene.classList.remove("active");
-      oldScene.classList.add("leaving");
-
-      setTimeout(() => {
-        oldScene.classList.remove("leaving");
-        currentScene = target;
-        stageWrap.classList.toggle("pink-mode", currentScene >= 2);
-        newScene.classList.add("active");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        isTransitioning = false;
-      }, 520);
-    }
-
-    const envelope = document.getElementById("envelope");
-    envelope.addEventListener("click", () => {
-      if (envelope.classList.contains("open")) return;
-      envelope.classList.add("open");
-      setTimeout(() => goToScene(1), 1800);
-    });
-
-    document.querySelectorAll("[data-goto]").forEach(btn => {
-      btn.addEventListener("click", () => goToScene(Number(btn.dataset.goto)));
-    });
-
-    document.getElementById("prevBtn").addEventListener("click", () => goToScene(currentScene - 1));
-    document.getElementById("nextBtn").addEventListener("click", () => goToScene(currentScene + 1));
-
-    document.getElementById("prevPageBtn").addEventListener("click", () => {
-      switchPage((currentPage - 1 + pages.length) % pages.length);
-    });
-    document.getElementById("nextPageBtn").addEventListener("click", () => {
-      if (currentPage < pages.length - 1) {
-        switchPage(currentPage + 1);
-      }
-    });
-
-    document.getElementById("photoInput").addEventListener("change", (e) => {
-      const files = [...e.target.files];
-      if (!files.length) return;
-      photos = files.map(f => URL.createObjectURL(f));
-      renderPhotos();
-    });
-
-    if (new URLSearchParams(location.search).get("clean") === "1") {
-      document.getElementById("previewBar").style.display = "none";
-      stageWrap.style.minHeight = "100dvh";
-    }
-
-    initHearts();
-    renderPhotos();
-    renderPageContent();
-  </script>
-</body>
-</html>
+    
