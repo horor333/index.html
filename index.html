@@ -639,4 +639,135 @@
       `).join("");
 
       const topStrip = document.getElementById("topStrip");
-      const bottomStrip = document.getElement
+      const bottomStrip = document.getElementById("bottomStrip");
+      const topPhotos = photos.slice(5, 8);
+      const bottomPhotos = photos.slice(8, 10);
+
+      topStrip.innerHTML = topPhotos.map((src, i) => `
+        <div class="mini-pol" style="--r:${[-3, 2, -2][i] || 0}deg"><img src="${src}" alt="" loading="lazy" /></div>
+      `).join("");
+
+      bottomStrip.style.gridTemplateColumns = bottomPhotos.length === 2 ? "repeat(2, 1fr)" : "repeat(3, 1fr)";
+      bottomStrip.innerHTML = bottomPhotos.map((src, i) => `
+        <div class="mini-pol" style="--r:${[2, -2, 3][i] || 0}deg"><img src="${src}" alt="" loading="lazy" /></div>
+      `).join("");
+
+      document.getElementById("singleTopImg").src = photos[5] || photos[0] || "";
+    }
+
+    function renderPageContent() {
+      const p = pages[currentPage];
+      const isLast = currentPage === pages.length - 1;
+
+      document.getElementById("letterGreeting").textContent = p.greeting;
+      document.getElementById("letterBody").innerHTML = p.paragraphs.map(t => `<p>${t}</p>`).join("");
+      document.getElementById("letterSign").textContent = p.sign;
+
+      document.getElementById("topStrip").style.display = isLast ? "none" : "grid";
+      document.getElementById("bottomStrip").style.display = isLast ? "none" : "grid";
+      document.getElementById("stickerNote").style.display = isLast ? "none" : "block";
+      document.getElementById("singleTopPhoto").style.display = isLast ? "block" : "none";
+      document.getElementById("nextPageBtn").style.display = isLast ? "none" : "inline-block";
+    }
+
+    function switchPage(nextIdx) {
+      if (nextIdx === currentPage) return;
+      clearTimeout(pageTimer);
+      clearTimeout(pageResetTimer);
+
+      letterStage.classList.add("switching");
+      pageTimer = setTimeout(() => {
+        currentPage = nextIdx;
+        renderPageContent();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        requestAnimationFrame(() => {
+          letterStage.classList.remove("switching");
+        });
+      }, 360);
+    }
+
+    function goToScene(index) {
+      const target = Math.max(0, Math.min(scenes.length - 1, index));
+      clearTimeout(sceneTimer);
+      clearTimeout(envelopeTimer);
+
+      scenes.forEach((s, i) => {
+        if (i !== target) {
+          s.classList.remove("active");
+          s.classList.remove("leaving");
+        }
+      });
+
+      const oldScene = scenes[currentScene];
+      const newScene = scenes[target];
+
+      if (target === currentScene) {
+        newScene.classList.add("active");
+        return;
+      }
+
+      if (oldScene) {
+        oldScene.classList.remove("active");
+        oldScene.classList.add("leaving");
+      }
+
+      sceneTimer = setTimeout(() => {
+        if (oldScene) oldScene.classList.remove("leaving");
+        currentScene = target;
+        stageWrap.classList.toggle("pink-mode", currentScene >= 2);
+        newScene.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 420);
+    }
+
+    const envelope = document.getElementById("envelope");
+    function openEnvelope() {
+      if (envelope.classList.contains("open")) {
+        goToScene(1);
+        return;
+      }
+      envelope.classList.add("open");
+      envelopeTimer = setTimeout(() => goToScene(1), 1450);
+    }
+    envelope.addEventListener("click", openEnvelope);
+    envelope.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    document.querySelectorAll("[data-goto]").forEach(btn => {
+      btn.addEventListener("click", () => goToScene(Number(btn.dataset.goto)));
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => goToScene(currentScene - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => goToScene(currentScene + 1));
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      switchPage((currentPage - 1 + pages.length) % pages.length);
+    });
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      if (currentPage < pages.length - 1) {
+        switchPage(currentPage + 1);
+      }
+    });
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const files = [...e.target.files];
+      if (!files.length) return;
+      photos = files.map(f => URL.createObjectURL(f));
+      renderPhotos();
+    });
+
+    if (new URLSearchParams(location.search).get("clean") === "1") {
+      document.getElementById("previewBar").style.display = "none";
+      stageWrap.style.minHeight = "100dvh";
+    }
+
+    initHearts();
+    renderPhotos();
+    renderPageContent();
+  </script>
+</body>
+</html>
