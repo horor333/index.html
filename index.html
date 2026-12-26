@@ -17,6 +17,8 @@
       --paper: #fcf7ee;
       --ink: #3b1d24;
       --muted: #7c5660;
+      --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -56,7 +58,9 @@
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
+      transition: transform 0.35s var(--ease-soft), background 0.35s ease;
     }
+    .preview-bar button:active { transform: scale(0.95); }
     .preview-bar .primary {
       background: var(--crimson);
       border-color: var(--crimson);
@@ -69,31 +73,94 @@
       max-width: 460px;
       min-height: calc(100dvh - 52px);
       position: relative;
-      overflow-x: hidden;
+      overflow: hidden;
       background: radial-gradient(circle at 50% 25%, #fff7f7 0%, var(--bg-start) 55%, var(--bg-pink) 100%);
-      transition: background 0.7s ease;
+      transition: background 1.4s var(--ease-soft);
       padding: 28px 20px 64px;
     }
     .stage-wrap.pink-mode {
-      background: linear-gradient(180deg, #f7c7d3 0%, #ef9eb3 100%);
+      background: linear-gradient(180deg, #f8ccd7 0%, #efa1b5 100%);
     }
 
+    /* Partikel hati melayang romantis */
+    .hearts-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .floating-heart {
+      position: absolute;
+      bottom: -30px;
+      color: rgba(158, 27, 45, 0.22);
+      animation: driftUp var(--dur, 12s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      filter: blur(0.4px);
+    }
+    @keyframes driftUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      18% { opacity: 0.7; }
+      50% { transform: translateY(-48vh) translateX(18px) rotate(14deg) scale(1); }
+      82% { opacity: 0.55; }
+      100% {
+        transform: translateY(-108vh) translateX(-14px) rotate(-12deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Transisi scene lembut & lebih lama */
     .scene {
+      position: relative;
+      z-index: 2;
       display: none;
       flex-direction: column;
       align-items: center;
       gap: 22px;
-      animation: fadeUp 0.55s ease forwards;
+      opacity: 0;
+      transform: translateY(22px) scale(0.98);
+      filter: blur(6px);
     }
-    .scene.active { display: flex; }
+    .scene.active {
+      display: flex;
+      animation: romanticReveal 1.15s var(--ease-silk) forwards;
+    }
+    .scene.leaving {
+      display: flex;
+      animation: romanticLeave 0.55s var(--ease-soft) forwards;
+      pointer-events: none;
+    }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes romanticReveal {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+        filter: blur(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    @keyframes romanticLeave {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.985);
+        filter: blur(4px);
+      }
     }
 
     .eyebrow {
-      letter-spacing: 0.22em;
+      letter-spacing: 0.24em;
       font-size: 13px;
       text-transform: uppercase;
       color: var(--crimson-dark);
@@ -104,12 +171,13 @@
     .script-sub {
       font-family: "Cormorant Garamond", Georgia, serif;
       font-style: italic;
-      font-size: 26px;
+      font-size: 27px;
+      line-height: 1.35;
       color: var(--ink);
       text-align: center;
     }
 
-    /* Amplop */
+    /* Amplop romantis */
     .slot {
       width: 100%;
       height: 14px;
@@ -124,15 +192,25 @@
       width: 310px;
       height: 210px;
       cursor: pointer;
-      perspective: 900px;
+      perspective: 1100px;
       margin-top: 8px;
+      animation: gentleBreath 4.2s ease-in-out infinite;
+      transition: transform 0.6s var(--ease-soft);
     }
+    .envelope-box:hover { transform: scale(1.02); }
+    .envelope-box.open { animation: none; }
+
+    @keyframes gentleBreath {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
     .env-back {
       position: absolute;
       inset: 0;
       background: linear-gradient(160deg, var(--crimson), var(--crimson-dark));
-      border-radius: 10px;
-      box-shadow: 0 18px 34px rgba(111, 15, 29, 0.28);
+      border-radius: 12px;
+      box-shadow: 0 22px 42px rgba(111, 15, 29, 0.28);
     }
     .env-card-peek {
       position: absolute;
@@ -141,23 +219,23 @@
       bottom: 14px;
       height: 155px;
       background: var(--paper);
-      border-radius: 6px;
-      padding: 14px;
+      border-radius: 8px;
+      padding: 16px 14px;
       text-align: center;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.14);
       transform: translateY(0);
-      transition: transform 0.7s cubic-bezier(.22,1,.36,1);
+      transition: transform 1.25s var(--ease-silk) 0.45s, opacity 0.9s ease;
       z-index: 2;
     }
     .envelope-box.open .env-card-peek {
-      transform: translateY(-62px);
+      transform: translateY(-76px);
     }
     .env-front {
       position: absolute;
       inset: 0;
       clip-path: polygon(0 38%, 50% 68%, 100% 38%, 100% 100%, 0 100%);
       background: linear-gradient(180deg, #b32237, var(--crimson-dark));
-      border-radius: 10px;
+      border-radius: 12px;
       z-index: 3;
     }
     .env-flap {
@@ -169,11 +247,11 @@
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       background: linear-gradient(180deg, #c6283f, #8b1424);
       transform-origin: top center;
-      transition: transform 0.65s ease;
+      transition: transform 1.15s var(--ease-silk);
       z-index: 4;
     }
     .envelope-box.open .env-flap {
-      transform: rotateX(175deg);
+      transform: rotateX(176deg);
       z-index: 1;
     }
     .wax-seal {
@@ -185,17 +263,23 @@
       height: 58px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #f3d78c, var(--gold) 65%, #9f792c);
-      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.28);
       display: grid;
       place-items: center;
       z-index: 5;
       color: var(--crimson-dark);
       font-size: 22px;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      transition: opacity 0.65s ease, transform 0.75s var(--ease-soft);
+      animation: sealPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 8px 18px rgba(0,0,0,0.28), 0 0 0 0 rgba(217, 178, 95, 0.35); }
+      50% { box-shadow: 0 8px 18px rgba(0,0,0,0.28), 0 0 0 10px rgba(217, 178, 95, 0); }
     }
     .envelope-box.open .wax-seal {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.5);
+      transform: translate(-50%, -50%) scale(0.45);
+      animation: none;
       pointer-events: none;
     }
 
@@ -204,14 +288,14 @@
       position: relative;
       width: 220px;
       margin: 12px auto;
-      animation: floatSoft 3s ease-in-out infinite;
+      animation: floatSoft 4.8s ease-in-out infinite;
     }
     @keyframes floatSoft {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-7px); }
+      0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+      50% { transform: translateY(-9px) rotate(0.6deg); }
     }
 
-    /* Polaroid */
+    /* Polaroid staggered */
     .polaroid-grid {
       width: 100%;
       display: grid;
@@ -221,9 +305,29 @@
     .polaroid {
       background: #fff;
       padding: 8px 8px 22px;
-      border-radius: 4px;
-      box-shadow: 0 10px 22px rgba(59, 29, 36, 0.16);
+      border-radius: 5px;
+      box-shadow: 0 12px 26px rgba(59, 29, 36, 0.16);
       transform: rotate(var(--rot, -2deg));
+      transition: transform 0.7s var(--ease-silk), box-shadow 0.7s ease;
+    }
+    .scene.active .polaroid {
+      opacity: 0;
+      animation: polReveal 1s var(--ease-silk) forwards;
+      animation-delay: var(--d, 0s);
+    }
+    @keyframes polReveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px) rotate(calc(var(--rot, 0deg) * 1.4)) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--rot, 0deg)) scale(1);
+      }
+    }
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.03) translateY(-3px);
+      box-shadow: 0 18px 34px rgba(59, 29, 36, 0.22);
     }
     .polaroid:nth-child(even) { --rot: 2.5deg; }
     .polaroid:nth-child(3n) { --rot: -1.5deg; grid-column: span 2; max-width: 240px; justify-self: center; width: 100%; }
@@ -244,7 +348,13 @@
       flex-direction: column;
       gap: 16px;
       align-items: center;
+      transition: opacity 0.6s ease, transform 0.7s var(--ease-soft);
     }
+    .letter-stage.switching {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
     .strip-row {
       width: 100%;
       display: grid;
@@ -254,9 +364,12 @@
     .strip-row .mini-pol {
       background: #fff;
       padding: 4px 4px 10px;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      border-radius: 3px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
       transform: rotate(var(--r, 0deg));
+      transition: transform 0.7s var(--ease-silk);
     }
+    .strip-row .mini-pol:hover { transform: rotate(0deg) scale(1.04); }
     .strip-row .mini-pol img {
       width: 100%;
       aspect-ratio: 3 / 4;
@@ -264,16 +377,17 @@
       object-position: center 20%;
       display: block;
     }
+
     /* Foto tunggal di halaman terakhir */
     .single-top-photo {
       width: 100%;
       max-width: 270px;
       background: #fff;
       padding: 10px 10px 26px;
-      border-radius: 4px;
-      box-shadow: 0 14px 28px rgba(59, 29, 36, 0.22);
+      border-radius: 5px;
+      box-shadow: 0 18px 36px rgba(59, 29, 36, 0.22);
       transform: rotate(-1.5deg);
-      animation: fadeUp 0.55s ease forwards;
+      animation: romanticReveal 1.2s var(--ease-silk) forwards;
     }
     .single-top-photo img {
       width: 100%;
@@ -288,9 +402,9 @@
       position: relative;
       width: 100%;
       background: var(--paper);
-      border-radius: 10px;
-      padding: 26px 22px 24px;
-      box-shadow: 0 16px 34px rgba(74, 24, 37, 0.2);
+      border-radius: 12px;
+      padding: 28px 22px 26px;
+      box-shadow: 0 18px 38px rgba(74, 24, 37, 0.18);
       border: 1px solid rgba(158, 27, 45, 0.12);
     }
     .sticker-heart {
@@ -299,6 +413,7 @@
       left: -10px;
       font-size: 28px;
       transform: rotate(-18deg);
+      animation: floatSoft 3.8s ease-in-out infinite;
     }
     .sticker-spark {
       position: absolute;
@@ -306,24 +421,26 @@
       right: -8px;
       font-size: 30px;
       transform: rotate(16deg);
+      animation: floatSoft 4.6s ease-in-out infinite reverse;
     }
     .sticker-note {
       align-self: flex-start;
       margin-left: 6px;
       font-size: 34px;
+      animation: floatSoft 4.4s ease-in-out infinite;
     }
     .letter-card h2 {
       font-family: "Cormorant Garamond", Georgia, serif;
       font-style: italic;
       font-size: 30px;
       color: var(--crimson-dark);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     .letter-card p {
       font-size: 15px;
-      line-height: 1.65;
+      line-height: 1.72;
       color: var(--ink);
-      margin-bottom: 10px;
+      margin-bottom: 11px;
     }
     .sign {
       text-align: right;
@@ -331,7 +448,7 @@
       font-style: italic;
       font-size: 26px;
       color: var(--crimson);
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .btn-row {
@@ -344,18 +461,24 @@
     .btn {
       border: none;
       border-radius: 999px;
-      padding: 11px 20px;
+      padding: 12px 22px;
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
       background: var(--crimson);
       color: #fff;
-      box-shadow: 0 8px 18px rgba(158, 27, 45, 0.25);
+      box-shadow: 0 10px 22px rgba(158, 27, 45, 0.25);
+      transition: transform 0.45s var(--ease-soft), box-shadow 0.45s ease, opacity 0.4s ease;
     }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(158, 27, 45, 0.3);
+    }
+    .btn:active { transform: scale(0.96); }
     .btn.secondary {
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.88);
       color: var(--crimson-dark);
-      box-shadow: none;
+      box-shadow: 0 6px 14px rgba(59, 29, 36, 0.08);
     }
   </style>
 </head>
@@ -373,6 +496,8 @@
   </header>
 
   <main class="stage-wrap" id="stageWrap">
+    <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
     <!-- Scene 1: Amplop -->
     <section class="scene active" data-scene="0">
       <div class="eyebrow">Halo Mita</div>
@@ -419,7 +544,7 @@
 
     <!-- Scene 4: Surat Multi-Halaman -->
     <section class="scene" data-scene="3">
-      <div class="letter-stage">
+      <div class="letter-stage" id="letterStage">
         <div class="strip-row" id="topStrip"></div>
         <div class="single-top-photo" id="singleTopPhoto" style="display:none;">
           <img id="singleTopImg" src="" alt="Foto untuk Mita" />
@@ -484,16 +609,34 @@
 
     let currentScene = 0;
     let currentPage = 0;
+    let isTransitioning = false;
     let photos = [...defaultPhotos];
 
     const scenes = [...document.querySelectorAll(".scene")];
     const stageWrap = document.getElementById("stageWrap");
+    const letterStage = document.getElementById("letterStage");
+
+    /* Buat partikel hati melayang */
+    function initHearts() {
+      const layer = document.getElementById("heartsLayer");
+      const symbols = ["♥", "♡", "♥", "❤"];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("span");
+        el.className = "floating-heart";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${(i * 7.5 + Math.random() * 6) % 96}%`;
+        el.style.fontSize = `${12 + (i % 4) * 5}px`;
+        el.style.setProperty("--dur", `${12 + (i % 5) * 3}s`);
+        el.style.setProperty("--delay", `${(i * 1.4) % 10}s`);
+        layer.appendChild(el);
+      }
+    }
 
     function renderPhotos() {
       const grid = document.getElementById("polaroidGrid");
       const collagePhotos = photos.slice(0, 5);
       grid.innerHTML = collagePhotos.map((src, i) => `
-        <figure class="polaroid" style="--rot:${i % 2 === 0 ? -2.5 : 2.5}deg">
+        <figure class="polaroid" style="--rot:${i % 2 === 0 ? -2.5 : 2.5}deg; --d:${0.18 + i * 0.22}s">
           <img src="${src}" alt="Foto kenangan ${i + 1}" />
         </figure>
       `).join("");
@@ -515,7 +658,7 @@
       document.getElementById("singleTopImg").src = photos[5] || photos[0] || "";
     }
 
-    function renderPage() {
+    function renderPageContent() {
       const p = pages[currentPage];
       const isLast = currentPage === pages.length - 1;
 
@@ -530,17 +673,48 @@
       document.getElementById("nextPageBtn").style.display = isLast ? "none" : "inline-block";
     }
 
+    function switchPage(nextIdx) {
+      if (isTransitioning || nextIdx === currentPage) return;
+      isTransitioning = true;
+      letterStage.classList.add("switching");
+
+      setTimeout(() => {
+        currentPage = nextIdx;
+        renderPageContent();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        requestAnimationFrame(() => {
+          letterStage.classList.remove("switching");
+          setTimeout(() => { isTransitioning = false; }, 650);
+        });
+      }, 480);
+    }
+
     function goToScene(index) {
-      currentScene = Math.max(0, Math.min(scenes.length - 1, index));
-      scenes.forEach((s, i) => s.classList.toggle("active", i === currentScene));
-      stageWrap.classList.toggle("pink-mode", currentScene >= 2);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const target = Math.max(0, Math.min(scenes.length - 1, index));
+      if (target === currentScene || isTransitioning) return;
+      isTransitioning = true;
+
+      const oldScene = scenes[currentScene];
+      const newScene = scenes[target];
+
+      oldScene.classList.remove("active");
+      oldScene.classList.add("leaving");
+
+      setTimeout(() => {
+        oldScene.classList.remove("leaving");
+        currentScene = target;
+        stageWrap.classList.toggle("pink-mode", currentScene >= 2);
+        newScene.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        isTransitioning = false;
+      }, 520);
     }
 
     const envelope = document.getElementById("envelope");
     envelope.addEventListener("click", () => {
+      if (envelope.classList.contains("open")) return;
       envelope.classList.add("open");
-      setTimeout(() => goToScene(1), 850);
+      setTimeout(() => goToScene(1), 1800);
     });
 
     document.querySelectorAll("[data-goto]").forEach(btn => {
@@ -551,13 +725,11 @@
     document.getElementById("nextBtn").addEventListener("click", () => goToScene(currentScene + 1));
 
     document.getElementById("prevPageBtn").addEventListener("click", () => {
-      currentPage = (currentPage - 1 + pages.length) % pages.length;
-      renderPage();
+      switchPage((currentPage - 1 + pages.length) % pages.length);
     });
     document.getElementById("nextPageBtn").addEventListener("click", () => {
       if (currentPage < pages.length - 1) {
-        currentPage += 1;
-        renderPage();
+        switchPage(currentPage + 1);
       }
     });
 
@@ -573,8 +745,9 @@
       stageWrap.style.minHeight = "100dvh";
     }
 
+    initHearts();
     renderPhotos();
-    renderPage();
+    renderPageContent();
   </script>
 </body>
 </html>
